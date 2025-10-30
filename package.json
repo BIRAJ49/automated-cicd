@@ -1,0 +1,17 @@
+{
+  "name": "shopstack",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Monorepo scaffolding for the ShopStack containerized microservices platform.",
+  "workspaces": [
+    "services/*"
+  ],
+  "scripts": {
+    "test": "node --test ./tests/server.test.js",
+    "dev": "npm run dev --workspace services/auth",
+    "dev:catalog": "npm run dev --workspace services/catalog",
+    "dev:orders": "npm run dev --workspace services/orders",
+    "dev:payments": "npm run dev --workspace services/payments",
+    "dev:notifications": "npm run dev --workspace services/notifications"
+  }
+}

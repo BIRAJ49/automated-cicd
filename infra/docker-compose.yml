@@ -1,0 +1,103 @@
+version: "3.9"
+
+services:
+  gateway:
+    build: ../gateway
+    ports:
+      - "8080:80"
+    depends_on:
+      - auth
+      - catalog
+      - orders
+      - payments
+    environment:
+      - NGINX_HOST=shopstack.local
+
+  auth:
+    build: ../services/auth
+    environment:
+      - SERVICE_NAME=auth
+    ports:
+      - "3001:3000"
+
+  catalog:
+    build: ../services/catalog
+    ports:
+      - "3002:3000"
+
+  orders:
+    build: ../services/orders
+    ports:
+      - "3003:3000"
+
+  payments:
+    build: ../services/payments
+    ports:
+      - "3004:3000"
+
+  notifications:
+    build: ../services/notifications
+    ports:
+      - "3005:3000"
+    depends_on:
+      - orders
+
+  postgres-auth:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: auth
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth
+    ports:
+      - "5433:5432"
+
+  postgres-catalog:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: catalog
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: catalog
+
+  postgres-orders:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_USER: orders
+      POSTGRES_PASSWORD: orders
+
+  postgres-payments:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: payments
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: payments
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "15672:15672"
+      - "5672:5672"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+volumes:
+  postgres-data:
+  rabbitmq-data:
+  redis-data:
